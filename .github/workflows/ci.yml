@@ -1,6 +1,7 @@
 name: CI
 on:
   push:
+    branches-ignore: [work/eggfetch-hybrid-rehearsal]
   pull_request:
 permissions:
   contents: read

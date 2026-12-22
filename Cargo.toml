@@ -32,7 +32,8 @@ url = "2"
 base64 = "0.22"
 rusqlite = { version = "0.40", default-features = false, features = ["bundled"] }
 eggserve-core = { version = "0.2.0", default-features = false, features = ["tls"] }
-eggfetch-core = { version = "0.2.0", default-features = false, features = ["standard-http1", "tls-rustls"] }
+# Rehearsal only: replace this exact Git pin with the qualified registry release.
+eggfetch-core = { git = "https://github.com/eggstack/eggfetch.git", rev = "4807aa17d3a986ccd43b47821133c9fac01242f2", default-features = false, features = ["standard-http1", "tls-rustls", "tls-aws-lc-pqc"] }
 eggress-outbound = { version = "1.0.8", default-features = false, features = ["pproxy-compat"] }
 landlock = "=0.4.7"
 tempfile = "3"
