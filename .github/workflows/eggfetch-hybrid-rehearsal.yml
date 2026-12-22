@@ -19,8 +19,11 @@ jobs:
       - name: Resolve exact staged dependency and verify formatting
         run: |
           cargo fmt --all -- --check
-          cargo check --workspace --all-targets --all-features
-          git diff -- Cargo.lock
+          cargo check --locked --workspace --all-targets --all-features
+          git diff --exit-code -- Cargo.lock
+          cargo tree --locked -e features -i eggfetch-core > "$RUNNER_TEMP/eggfetch-features.txt"
+          grep -F 'eggfetch-core feature "tls-aws-lc-pqc"' "$RUNNER_TEMP/eggfetch-features.txt"
+          if grep -F 'eggfetch-core feature "http3"' "$RUNNER_TEMP/eggfetch-features.txt"; then exit 1; fi
       - name: Verify client hybrid and baseline node mTLS authorization
         run: |
           set -euo pipefail
