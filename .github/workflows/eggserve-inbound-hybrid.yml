@@ -20,6 +20,9 @@ jobs:
       - name: Stage isolated exact inbound dependency and test opt-in
         run: |
           set -euo pipefail
+          # Update only the existing lock's rustls to EggServe's minimum before replacing the old dependency.
+          cargo update -p rustls --precise 0.23.46
+          git diff -- Cargo.lock
           python3 - <<'PY'
           from pathlib import Path
           p = Path("Cargo.toml")
@@ -80,6 +83,7 @@ jobs:
           cargo fmt --all
           git diff --stat
           cargo check --workspace --all-targets --all-features
+          git diff -- Cargo.lock
           cargo tree -e features -i eggnet-tls | tee "$RUNNER_TEMP/eggnet-features.txt"
           grep -F 'eggnet-tls feature "pqc"' "$RUNNER_TEMP/eggnet-features.txt"
       - name: Real node mTLS legacy and strict authorization and stream
