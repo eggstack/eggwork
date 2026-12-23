@@ -1,0 +1,96 @@
+name: EggWork frozen EggServe inbound hybrid rehearsal
+on:
+  push:
+    branches: [work/eggserve-inbound-hybrid-rehearsal]
+    paths: [.github/workflows/eggserve-inbound-hybrid.yml]
+permissions:
+  contents: read
+jobs:
+  inbound:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
+        with:
+          toolchain: "1.89.0"
+          components: rustfmt
+      - name: Stage isolated exact inbound dependency and test opt-in
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Cargo.toml")
+          s = p.read_text()
+          old = 'eggserve-core = { version = "0.2.0", default-features = false, features = ["tls"] }'
+          assert s.count(old) == 1
+          p.write_text(s.replace(old, 'eggserve-core = { git = "https://github.com/eggstack/eggserve.git", rev = "06ef86dfd49ea00cff165cc2ea22dd9c22fcfeff", default-features = false, features = ["tls", "tls-pqc"] }'))
+          p = Path("crates/eggwork-server/Cargo.toml")
+          s = p.read_text()
+          assert s.count("[dev-dependencies]") == 1
+          p.write_text(s.replace("[dev-dependencies]", '[dev-dependencies]\ntokio-rustls = { version = "0.26", default-features = false, features = ["ring"] }'))
+          p = Path("crates/eggwork-server/src/lib.rs")
+          s = p.read_text()
+          old = """        TlsServerConfig::builder()
+                      .single_identity(vec![identity.cert.clone()], identity.key.clone_key())"""
+          # Preserve all existing identity/authentication settings; make the test fixture opt in.
+          old = old.replace("              .single_identity", "            .single_identity")
+          old = '        TlsServerConfig::builder()\n            .single_identity(vec![identity.cert.clone()], identity.key.clone_key())'
+          new = """        let builder = TlsServerConfig::builder();
+                  let builder = if std::env::var_os("EGGWORK_TEST_REQUIRE_HYBRID").is_some() {
+                      builder.require_hybrid()
+                  } else {
+                      builder
+                  };
+                  builder.single_identity(vec![identity.cert.clone()], identity.key.clone_key())"""
+          assert s.count(old) == 1
+          s = s.replace(old, new)
+          start = s.index("    async fn mtls_execution_streams_output_and_missing_certificate_is_rejected()")
+          before = s[:start]
+          rest = s[start:]
+          marker = '        let address = format!("https://localhost:{}", server.local_addr().port());'
+          assert marker in rest
+          negative = """
+                  if std::env::var_os("EGGWORK_TEST_REQUIRE_HYBRID").is_some() {
+                      let mut roots = rustls::RootCertStore::empty();
+                      roots.add(root.clone()).unwrap();
+                      let config = rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+                          .with_protocol_versions(&[&rustls::version::TLS13]).unwrap()
+                          .with_root_certificates(roots)
+                          .with_client_auth_cert(vec![client_identity.cert.clone()], client_identity.key.clone_key()).unwrap();
+                      let tcp = tokio::net::TcpStream::connect(server.local_addr()).await.unwrap();
+                      let result = tokio::time::timeout(ROUND_TRIP_BUDGET,
+                          tokio_rustls::TlsConnector::from(Arc::new(config)).connect(
+                              rustls::pki_types::ServerName::try_from("localhost").unwrap(), tcp
+                          )).await.expect("classical-only peer must receive prompt TLS rejection");
+                      match result {
+                          Ok(_) => panic!("strict inbound node accepted a classical-only authenticated client"),
+                          Err(error) => {
+                              assert!(matches!(error.get_ref().and_then(|source| source.downcast_ref::<rustls::Error>()),
+                                  Some(rustls::Error::AlertReceived(_))), "expected peer TLS alert: {error:?}");
+                              eprintln!("strict inbound refused classical-only authenticated peer: {error:?}");
+                          }
+                      }
+                  }
+          """
+          p.write_text(before + rest.replace(marker, negative + marker, 1))
+          PY
+          cargo fmt --all
+          git diff --stat
+          cargo check --workspace --all-targets --all-features
+          cargo tree -e features -i eggnet-tls | tee "$RUNNER_TEMP/eggnet-features.txt"
+          grep -F 'eggnet-tls feature "pqc"' "$RUNNER_TEMP/eggnet-features.txt"
+      - name: Real node mTLS legacy and strict authorization and stream
+        run: |
+          set -euo pipefail
+          cargo build -p eggwork-sandbox-helper
+          cargo test -p eggwork-server --test hybrid_client -- --nocapture
+          for mode in legacy strict; do
+            if [ "$mode" = strict ]; then export EGGWORK_TEST_REQUIRE_HYBRID=1; else unset EGGWORK_TEST_REQUIRE_HYBRID; fi
+            for case in mtls_authorization_and_fixed_target_execution mtls_execution_streams_output_and_missing_certificate_is_rejected socks5_route_preserves_mtls_execution_semantics http_connect_route_preserves_mtls_execution_semantics; do
+              cargo test -p eggwork-server --lib "tests::$case" -- --exact --nocapture | tee "$RUNNER_TEMP/$mode-$case.log"
+              grep -F "test tests::$case ... ok" "$RUNNER_TEMP/$mode-$case.log"
+            done
+          done
