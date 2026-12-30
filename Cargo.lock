@@ -260,9 +260,9 @@ dependencies = [
 
 [[package]]
 name = "eggnet-tls"
-version = "0.2.0"
+version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "12668788d6f8bbc2cd1f64b936563d08f137b5966e50e5688ec5fdd4cf576d55"
+checksum = "c85f4412835948f2cbead10e8934f59a358d653dc64461e98c012b6cb3e42ac6"
 dependencies = [
  "rustls",
  "rustls-pki-types",
@@ -483,9 +483,9 @@ dependencies = [
 
 [[package]]
 name = "eggserve-core"
-version = "0.2.0"
+version = "0.5.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "872465d69773836d7798f97338f530bfa723173af0262da8fc86293c11e711de"
+checksum = "93176b82ea9a2d385a23995bb5480d119368423328929735a0cc1f850a8a59ca"
 dependencies = [
  "bytes",
  "eggnet-tls",
@@ -507,9 +507,9 @@ dependencies = [
 
 [[package]]
 name = "eggserve-primitives"
-version = "0.2.0"
+version = "0.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8732e77fae06b395f992cb1dd163ca30750e2f44d1fed3824eb8fc4650dafc03"
+checksum = "dece49a3aa9d0d31293ef8cfad9383479e4443797e804cb24f25948c7a36384d"
 dependencies = [
  "bytes",
  "futures-util",
@@ -517,9 +517,9 @@ dependencies = [
 
 [[package]]
 name = "eggserve-server"
-version = "0.2.0"
+version = "0.5.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "35ce82d6d799d5ebb9cd831e3dcaca61f708f47b96b11c0841dd72cc5dd51d01"
+checksum = "cdab9456549ee6115cdaf336a89f0269d76b31d15f0e4db594426a805fd9d70e"
 dependencies = [
  "bytes",
  "eggserve-primitives",
@@ -534,9 +534,9 @@ dependencies = [
 
 [[package]]
 name = "eggserve-static"
-version = "0.2.0"
+version = "0.5.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3079735e246a37f49830aef10ed01de9aa70c0fb59a19f2aac5a99b513046a61"
+checksum = "f0b07c9566d1bfbcfb9a91492ff10f2368595adee6a6289b08744bf910de3f51"
 dependencies = [
  "eggserve-primitives",
  "eggserve-server",
@@ -1302,29 +1302,30 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "phf"
-version = "0.11.3"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1fd6780a80ae0c52cc120a26a1a42c1ae51b247a253e4e06113d23d2c2edd078"
+checksum = "010378780309880b08997fae13be7834dba947d36393bd372f2b1556deb2a2f6"
 dependencies = [
  "phf_macros",
  "phf_shared",
+ "serde",
 ]
 
 [[package]]
 name = "phf_generator"
-version = "0.11.3"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3c80231409c20246a13fddb31776fb942c38553c51e871f8cbd687a4cfb5843d"
+checksum = "aeb62e0959d5a1bebc965f4d15d9e2b7cea002b6b0f5ba8cde6cc26738467100"
 dependencies = [
+ "fastrand",
  "phf_shared",
- "rand",
 ]
 
 [[package]]
 name = "phf_macros"
-version = "0.11.3"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f84ac04429c13a7ff43785d75ad27569f2951ce0ffd30a3321230db2fc727216"
+checksum = "5fa8d0ca26d424d27630da600c6624696e7dec8bf7b3b492b383c5dc49e5e085"
 dependencies = [
  "phf_generator",
  "phf_shared",
@@ -1335,9 +1336,9 @@ dependencies = [
 
 [[package]]
 name = "phf_shared"
-version = "0.11.3"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67eabc2ef2a60eb7faa00097bd1ffdb5bd28e62bf39990626a582201b7a754e5"
+checksum = "c6fd9027e2d9319be6349febd1db4e8d02aa544921200c9b777720ac34a3aa89"
 dependencies = [
  "siphasher",
 ]
@@ -1539,9 +1540,9 @@ dependencies = [
 
 [[package]]
 name = "rustls"
-version = "0.23.45"
+version = "0.23.46"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0d41d731c7d2f962d1ccc364cec258de3c0e93b38c2fb3ba97ac74513048d634"
+checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
 dependencies = [
  "aws-lc-rs",
  "log",
