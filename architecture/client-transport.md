@@ -114,7 +114,7 @@ targets one explicit node"; "Transport/proxy failure never silently changes rout
 
 | Crate | Kind | Role in this crate |
 |---|---|---|
-| `eggfetch-core` 0.2.0 | direct dep | **All** HTTP. Client, `TlsConfig`, request/response, `BoxBytesStream`, `RequestBody`, `Error`. |
+| `eggfetch-core` 0.5.0 | direct dep | **All** HTTP. Client, `TlsConfig`, request/response, `BoxBytesStream`, `RequestBody`, `Error`. |
 | `eggress-outbound` 1.0.8 | optional dep | `OutboundConnector` — listener-free proxy-chain TCP dial path, feature `eggress-route` only. |
 | `bytes` | direct dep | `BytesMut` — the NDJSON partial-line buffer in `ExecutionStream::into_events`. |
 | `futures-util` | direct dep | `StreamExt` (polling the response body) and `stream::try_unfold` (the decoded event stream). |
@@ -126,11 +126,12 @@ targets one explicit node"; "Transport/proxy failure never silently changes rout
 | `rustls` 0.23 | **dev**-dep | Only to install the ring default crypto provider in tests. |
 
 **The Eggfetch feature profile matters.** The workspace pins
-`eggfetch-core = { version = "0.2.0", default-features = false, features = ["standard-http1", "tls-rustls"] }`.
-In eggfetch 0.2.0, `standard-http1 = ["transport-http1", "standard-route", "high-level-url"]` — it
+`eggfetch-core = { version = "0.5.0", default-features = false, features = ["standard-http1", "tls-rustls"] }`.
+In eggfetch 0.5.0, `standard-http1 = ["transport-http1", "standard-route", "high-level-url"]` — it
 does **not** pull `redirects` or `logical-retry` (those come only with the `http1`/`http2`
-compatibility aliases) and it does **not** pull `advanced-routing` (only `native-http1` does). Two
-consequences the reader should hold onto:
+compatibility aliases) and it does **not** pull `advanced-routing` (only `native-http1` does).
+Default features remain disabled; this profile does not enable native roots, the AWS-LC hybrid
+PQC provider, HTTP/2, or HTTP/3. Two consequences the reader should hold onto:
 
 - `Client::send` compiles to the `send_lean` path: **each request is dispatched exactly once** and
   **3xx responses are returned as ordinary responses**, never followed.
@@ -362,7 +363,7 @@ transmits is `handle.lease_id`, and `eggwork_core` documents that as *bearer aut
 from `ExecutionHandle`'s `Debug`.
 
 **Verifying the node.** `from_pem_files` requires an explicit CA (`ca_certificate_path` replaces
-the trust store) and a client cert/key pair; `TlsConfig::builder()` in eggfetch 0.2.0 starts from
+the trust store) and a client cert/key pair; `TlsConfig::builder()` in eggfetch 0.5.0 starts from
 `verify_certificate: true`, `verify_hostname: true`, `sni_enabled: true`. The client itself does not
 inspect or weaken that: `new` accepts any caller-supplied `TlsConfig` verbatim, including one built
 with `danger_accept_invalid_certs(true)`. The explicit-CA trust model is therefore a convention

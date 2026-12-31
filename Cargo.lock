@@ -222,9 +222,9 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
 name = "eggfetch-core"
-version = "0.2.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6cd254b82aa20d1becb6e3e90a5103e8bcc2d7057bb13532096326e43cd98904"
+checksum = "9b7cbb546e1b770b76e5ee35f84ae502596741d018fecc4cd85efa4a6f5bfe00"
 dependencies = [
  "bytes",
  "futures-core",
